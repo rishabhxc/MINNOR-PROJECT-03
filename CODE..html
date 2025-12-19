@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Phishing Detector</title>
+
+<style>
+body{
+  background:#0f1724;
+  color:#e5e7eb;
+  font-family:Arial;
+  padding:20px;
+}
+.container{
+  max-width:700px;
+  margin:auto;
+  background:#111827;
+  padding:20px;
+  border-radius:12px;
+}
+textarea{
+  width:100%;
+  height:120px;
+  border-radius:8px;
+  padding:10px;
+  border:none;
+}
+button{
+  padding:12px 20px;
+  border:none;
+  border-radius:8px;
+  background:#06b6d4;
+  color:black;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:10px;
+}
+.result{
+  margin-top:20px;
+  padding:15px;
+  border-radius:8px;
+}
+.safe{background:#14532d}
+.phish{background:#7f1d1d}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>🔐 AI-Based Phishing Email Detector</h2>
+<p>Paste email content below:</p>
+
+<textarea id="email"></textarea>
+
+<button onclick="analyze()">Analyze with AI</button>
+
+<div id="output"></div>
+</div>
+
+<script>
+function analyze(){
+  const text = document.getElementById("email").value.toLowerCase();
+  let score = 0;
+  let reasons = [];
+
+  const keywords = ["urgent","verify","password","bank","click","login","update","confirm"];
+  const sensitive = ["otp","card","cvv","account","pin"];
+  const fakeDomains = ["amaz0n","paypa1","g00gle"];
+
+  keywords.forEach(word=>{
+    if(text.includes(word)){
+      score+=10;
+      reasons.push("Urgent keyword detected: "+word);
+    }
+  });
+
+  sensitive.forEach(word=>{
+    if(text.includes(word)){
+      score+=15;
+      reasons.push("Sensitive info request: "+word);
+    }
+  });
+
+  fakeDomains.forEach(word=>{
+    if(text.includes(word)){
+      score+=25;
+      reasons.push("Fake domain pattern detected");
+    }
+  });
+
+  if(text.includes("http://")){
+    score+=10;
+    reasons.push("Unsecure link (http)");
+  }
+
+  let result = "";
+  let cls = "";
+
+  if(score >= 30){
+    result = "⚠ PHISHING EMAIL DETECTED";
+    cls = "phish";
+  } else {
+    result = "NOT SAFE EMAIL";
+    cls = "safe";
+  }
+
+  document.getElementById("output").innerHTML = `
+    <div class="result ${cls}">
+      <h3>${result}</h3>
+      <p><strong>AI Risk Score:</strong> ${score}%</p>
+      <p><strong>Reasons:</strong></p>
+      <ul>${reasons.map(r=>"<li>"+r+"</li>").join("")}</ul>
+    </div>
+  `;
+}
+</script>  
+
+</body>
+</html>
